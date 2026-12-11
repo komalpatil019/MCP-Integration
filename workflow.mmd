@@ -1,0 +1,16 @@
+stateDiagram-v2
+    [*] --> AgentCLI
+    AgentCLI --> McpClient: initialize
+    McpClient --> FilesystemMcp: JSON-RPC over stdio
+    FilesystemMcp --> McpClient: protocolVersion + capabilities
+    McpClient --> AgentWorkflow: resources/list
+    AgentWorkflow --> Discover: discover_resumes
+    Discover --> FilesystemMcp: tools/call list_files
+    Discover --> Load: paths
+    Load --> FilesystemMcp: tools/call batch_process
+    Load --> Rank: documents
+    Rank --> Report: ranked matches
+    Report --> [*]: CLI report
+
+    FilesystemMcp --> Watch: watch_directory (polling cursor)
+    Watch --> FilesystemMcp: new or changed resumes
